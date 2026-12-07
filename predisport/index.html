@@ -173,7 +173,7 @@ function filtrer(sauf){
     for(const c of F.contact)if(!f[c])return false;
     if(F.mer.has('littoral')&&f.littoral!=='oui')return false;
     if(sauf!=='seg'&&F.seg&&f.segment!==F.seg)return false;
-    if(F.pays==='UE'){if(f.ue!=='oui')return false}else if(F.pays==='EUROPE'){if(f.zone!=='Europe')return false}else if(F.pays&&f.pays!==F.pays)return false;
+    if(F.pays==='UE'){if(f.ue!=='oui')return false}else if(F.pays==='EUROPE'){if(f.zone!=='Europe')return false}else if(F.pays==='HORS'){if(f.zone==='Europe')return false}else if(F.pays&&F.pays.startsWith('C:')){if(f.continent!==F.pays.slice(2))return false}else if(F.pays&&f.pays!==F.pays)return false;
     if(F.region&&f.region!==F.region)return false;
     if(F.dep&&f.departement!==F.dep)return false;
     if(F.aud&&(f.audience||0)<+F.aud)return false;
@@ -269,7 +269,7 @@ async function charger(){
     base=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
   }catch(e){$('#rows').innerHTML='<div class="empty">La base n\'a pas pu être chargée.</div>';return}
   const uniq=(k,fn)=>[...new Set(base.flatMap(f=>fn?fn(f[k]):[f[k]]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'fr'));
-  {const np={};for(const f of base)if(f.pays)np[f.pays]=f.pays_nom||f.pays;const lp=Object.entries(np).sort((a,b)=>a[1].localeCompare(b[1],'fr'));opts($('#pays'),[['EUROPE','Europe (tous pays)'],['UE','Union européenne (27)']].concat(lp),'Tous les pays')}
+  {const np={};for(const f of base)if(f.pays)np[f.pays]=f.pays_nom||f.pays;const lp=Object.entries(np).sort((a,b)=>a[1].localeCompare(b[1],'fr'));opts($('#pays'),[['EUROPE','Europe (tous pays)'],['UE','Union européenne (27)'],['HORS','Hors d\'Europe (tous pays)']].concat([...new Set(base.map(f=>f.continent).filter(c=>c&&c!=='Europe'))].sort((a,b)=>a.localeCompare(b,'fr')).map(c=>['C:'+c,c+' (continent)'])).concat(lp),'Tous les pays')}
   opts($('#region'),uniq('region').map(v=>[v,v]),'Toutes');opts($('#dep'),uniq('departement').map(v=>[v,v]),'Tous');
   {const c={};for(const f of base)for(const s of liste(f.specialites))c[s]=(c[s]||0)+1;opts($('#spe'),Object.entries(c).filter(x=>x[1]>=2).sort((a,b)=>a[0].localeCompare(b[0],'fr')).map(([v,n])=>[v,`${v} (${fr(n)})`]),'Toutes')}
   opts($('#lang'),[['fr','français'],['en','anglais'],['de','allemand'],['es','espagnol'],['it','italien'],['nl','néerlandais']],'Toutes');

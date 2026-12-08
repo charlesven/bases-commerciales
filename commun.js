@@ -8,6 +8,18 @@
   const FONCTION = PROJET + '/functions/v1/bases-commerciales';
   const BASE = document.documentElement.dataset.base;
   const MEMO = 'bases-commerciales.session';
+  // Sur le Mac de Charles, le minisite est servi par outils/serveur_local.py (app « Serveurs ») : il lit les fiches
+  // dans les projets et tient le suivi lui-même, sans connexion. Un simple serveur de fichiers en local, ou le site
+  // en ligne, ne répond pas à /local/etat : la connexion par code reste alors la règle.
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+    ? fetch('/local/etat').then(r => r.ok ? r.json() : null).then(j => !!(j && j.local)).catch(() => false)
+    : Promise.resolve(false);
+  async function apiLocale(chemin, options = {}) {
+    const r = await fetch('/local/' + chemin, { ...options, headers: { 'content-type': 'application/json' } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('Erreur ' + r.status));
+    return j;
+  }
   let session = null;
   try { session = JSON.parse(localStorage.getItem(MEMO) || 'null'); } catch (e) { session = null; }
   const garder = s => { session = s; if (s) localStorage.setItem(MEMO, JSON.stringify(s)); else localStorage.removeItem(MEMO); };
@@ -89,6 +101,11 @@
   }
 
   window.ouvrirBase = async () => {
+    if (await local) {
+      const r = await fetch('/local/base/' + BASE + '.json');
+      if (!r.ok) throw new Error('Base indisponible');
+      return r;
+    }
     const { url } = await api('?base=' + BASE + '&quoi=fichier');
     const r = await fetch(url);
     if (!r.ok) throw new Error('Base indisponible');
@@ -98,7 +115,7 @@
   const db = {
     collection: () => ({
       onSnapshot(ok, ko) {
-        const lire = () => api('?base=' + BASE + '&quoi=suivi')
+        const lire = () => local.then(l => l ? apiLocale('suivi/' + BASE) : api('?base=' + BASE + '&quoi=suivi'))
           .then(({ suivi }) => ok({ metadata: { fromCache: false }, docs: Object.entries(suivi).map(([id, d]) => ({ id, exists: true, data: () => d })) }))
           .catch(e => ko && ko(e));
         lire();
@@ -106,7 +123,10 @@
         setInterval(() => { if (document.visibilityState === 'visible') lire(); }, 120000);
         return () => {};
       },
-      doc: id => ({ set: donnees => api('', { method: 'POST', body: JSON.stringify({ base: BASE, id, donnees }) }) }),
+      doc: id => ({ set: async donnees => {
+        const corps = { method: 'POST', body: JSON.stringify({ base: BASE, id, donnees }) };
+        return await local ? apiLocale('suivi', corps) : api('', corps);
+      } }),
     }),
   };
   const telechargements = {
@@ -117,7 +137,8 @@
   };
   window.claude = { use: async nom => nom === 'db' ? db : nom === 'downloads' ? telechargements : Promise.reject(new Error(nom)) };
 
-  window.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('DOMContentLoaded', async () => {
+    if (await local) return; // pas de session en local, donc rien à fermer
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = 'Se déconnecter';
     b.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:50;font:12px Inter,system-ui,sans-serif;padding:6px 10px;border-radius:8px;border:1px solid rgba(127,127,127,.35);background:Canvas;color:CanvasText;opacity:.8;cursor:pointer';

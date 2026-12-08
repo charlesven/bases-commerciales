@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr" data-base="toiture">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base couvreurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Même gabarit que les bases Ceramist et Predisport (filtres | liste | fiche), palette du toit :
+   bandeau ardoise, bleu ardoise dominant, zinc en appui, tuile de terre cuite pour la priorité A. */
+:root{color-scheme:light dark;--bg:light-dark(#f8f8f6,#0f141c);--panel:light-dark(#ffffff,#161d2d);--ink:light-dark(#141b2d,#e8ecf5);--mute:light-dark(#5a6378,#9aa4bb);--line:light-dark(#e3e6ee,#273149);--cobalt:light-dark(#2f5f8f,#8fb8e0);--band:#26364a;--cel:light-dark(#e2e8ee,#26323f);--celink:light-dark(#3d5166,#b4c6d8);--fire:#c4532a;--soft:light-dark(#eef1f5,#1c2636)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Familjen Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+button,select,input,textarea{font:inherit;color:inherit}
+.top{background:var(--band);color:#fff;padding:18px max(3vw,16px) 16px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end}
+.top h1{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.05}
+.top p{margin:4px 0 0;color:#c5d1df;font-size:13px}
+.kpis{display:flex;flex-wrap:wrap;gap:6px 26px;margin-left:auto}
+.kpi .num{display:block;font-size:26px;font-weight:700;line-height:1.1;white-space:nowrap}
+.kpi span{font-size:12.5px;color:#c5d1df}
+.kpi.a .num{color:#f0a37f}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr) 400px;gap:0;height:calc(100% - var(--th,96px))}
+.wrap.nofiche{grid-template-columns:270px minmax(0,1fr)}
+aside,.list,.fiche{overflow-y:auto;padding:16px}
+aside{border-right:1px solid var(--line);background:var(--panel)}
+.fiche{border-left:1px solid var(--line);background:var(--panel)}
+.nofiche .fiche{display:none}
+label.f{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin:14px 0 5px}
+input[type=search],select,input[type=date],input[type=text],textarea{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+.bars button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;border:0;background:none;padding:4px 6px;border-radius:6px;cursor:pointer;text-align:left;position:relative;font-size:13.5px;min-height:30px;align-items:center}
+.bars button i{position:absolute;left:0;top:3px;bottom:3px;background:var(--soft);border-radius:5px;z-index:0}
+.bars button span,.bars button b{position:relative;z-index:1}
+.bars button b{font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.bars button.on{outline:2px solid var(--cobalt)}
+.bars button.on i{background:color-mix(in srgb,var(--cobalt) 22%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13.5px;min-height:34px}
+.angle{border:1px solid var(--line);border-left:4px solid var(--cobalt);border-radius:8px;padding:10px 12px;margin:10px 0}.angle p{margin:6px 0}.actus{padding-left:18px;margin:6px 0}.actus li{margin:0 0 8px}
+.chip.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar .count{font-weight:600;margin-right:auto}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px;font-weight:500}
+.btn.p{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:6px;cursor:pointer}
+.row:hover{border-color:color-mix(in srgb,var(--cobalt) 50%,var(--line))}
+.row.sel{border-color:var(--cobalt);box-shadow:0 0 0 1px var(--cobalt)}
+.sc{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 16px "Familjen Grotesk",sans-serif;background:var(--soft);color:var(--cobalt)}
+.sc.A{background:var(--fire);color:#fff}.sc.B{background:var(--cel);color:var(--celink)}
+.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:11.5px;padding:2px 7px;border-radius:5px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.y{background:var(--cel);color:var(--celink)}
+.tag.st{background:color-mix(in srgb,var(--fire) 18%,transparent);color:light-dark(#9a3b0e,#ffb38c)}
+.fiche h2{margin:0 0 2px;font-size:24px;line-height:1.1}
+.fiche h3{font-size:14px;margin:20px 0 6px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.kv a{color:var(--cobalt)}
+.cp{border:0;background:none;color:var(--cobalt);cursor:pointer;font-size:12.5px;padding:0 4px}
+.close{float:right}
+.save{display:flex;gap:10px;align-items:center;margin-top:10px}
+.msg{font-size:13px;color:var(--mute)}
+.empty{padding:40px 10px;color:var(--mute);text-align:center}
+.load{padding:60px 20px;text-align:center;color:var(--mute)}
+.ftoggle{display:none}
+@media(max-width:1180px){.wrap{grid-template-columns:240px minmax(0,1fr)}.fiche{position:fixed;inset:0 0 0 auto;width:min(440px,100%);z-index:5;box-shadow:-10px 0 30px rgba(0,0,0,.2)}}
+@media(max-width:640px){.wrap,.wrap.nofiche{grid-template-columns:minmax(0,1fr);height:auto}aside{border-right:0;border-bottom:1px solid var(--line);display:none}aside.open{display:block}.ftoggle{display:inline-block}.list{overflow:visible}.kpis{margin-left:0}.row{grid-template-columns:40px minmax(0,1fr)}.row .tags{grid-column:2;justify-content:flex-start}}
+.alerte{border:1px solid var(--line);border-left:4px solid var(--fire);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:13.5px}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div><h1>Base couvreurs</h1><p id="maj">Chargement de la base…</p></div>
+  <div class="kpis" id="kpis"></div>
+</header>
+<div class="wrap" id="wrap">
+  <aside id="filtres">
+    <label class="f" for="q">Rechercher</label>
+    <input type="search" id="q" placeholder="Nom, commune, dirigeant, e-mail, SIREN…">
+    <label class="f">Priorité</label>
+    <div class="chips" id="prio"></div>
+    <label class="f">Coordonnées connues</label>
+    <div class="chips" id="contact"></div>
+    <label class="f">Profil</label>
+    <div class="chips" id="profil"></div>
+    <label class="f" for="taille">Taille</label>
+    <select id="taille"></select>
+    <label class="f" for="tent">Type d'entreprise</label>
+    <select id="tent"></select>
+    <label class="f" for="ca">Chiffre d'affaires publié</label>
+    <select id="ca"></select>
+    <label class="f" for="anc">Ancienneté</label>
+    <select id="anc"></select>
+    <label class="f" for="emsrc">Origine de l'e-mail</label>
+    <select id="emsrc"></select>
+    <label class="f" for="qmail">Type d'adresse e-mail</label>
+    <select id="qmail"></select>
+    <label class="f" for="preuve">Site de l'entreprise</label>
+    <select id="preuve"></select>
+    <label class="f" for="statut">Statut commercial</label>
+    <select id="statut"></select>
+    <label class="f">Métier</label>
+    <div class="bars" id="seg"></div>
+    <label class="f" for="region">Région</label>
+    <select id="region"></select>
+    <label class="f" for="dep">Département</label>
+    <select id="dep"></select>
+    <p><button class="btn" id="raz" type="button">Tout effacer</button></p>
+  </aside>
+  <main class="list">
+    <div class="bar">
+      <button class="btn ftoggle" id="ft" type="button">Filtres</button>
+      <span class="count" id="count"></span>
+      <select id="tri" aria-label="Trier" style="width:auto">
+        <option value="score">Meilleur score</option><option value="nom">Nom</option>
+        <option value="recent">Création récente</option><option value="ca">Chiffre d'affaires</option><option value="dep">Département</option>
+      </select>
+      <button class="btn" id="cpmail" type="button">Copier les e-mails</button>
+      <button class="btn p" id="csv" type="button">Exporter (CSV)</button>
+    </div>
+    <div id="rows"><div class="load" id="load">Chargement de la base…</div></div>
+    <p style="text-align:center"><button class="btn" id="plus" type="button" hidden>Afficher plus</button></p>
+    <p class="msg" id="note"></p>
+  </main>
+  <section class="fiche" id="fiche" aria-live="polite"></section>
+</div>
+<script src="../commun.js?v=845cb8e115"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const SEG={couvreur:'Couvreur',charpentier_couvreur:'Charpentier-couvreur',charpentier:'Charpentier',etancheur:'Étancheur',entretien_toiture:'Entretien de toiture',couvreur_autre_code:'Couverture sous un autre métier',organisation:'Organisation du métier',autre:'Autre'};
+const STATUTS={a_qualifier:'À qualifier',a_contacter:'À contacter',contacte:'Contacté',en_discussion:'En discussion',essai:'Essai',client:'Client',partenaire:'Partenaire',perdu:'Perdu',ne_pas_contacter:'Ne pas contacter'};
+const CONTACT={email:'E-mail',telephone:'Téléphone',telephone_mobile:'Portable',site_web:'Site web'};
+const PROFIL={est_rge:'Qualifiée RGE',nouvelle:'Installée depuis moins de 90 jours',ca_dernier:'Comptes publiés',sans_doublon:'Sans doublon de contact'};
+const ANC={moins_de_2_ans:'Moins de 2 ans',"2_a_10_ans":'2 à 10 ans',plus_de_10_ans:'Plus de 10 ans'};
+const SRC={rge:'Liste RGE',site:'Site de l\'entreprise',osm:'OpenStreetMap',manuel:'Saisie',recherche:'Retrouvé par recherche'};
+const PREUVE={siren:'SIREN affiché sur le site','nom+lieu':'nom, lieu et métier (présomption)','domaine+lieu':'nom de domaine, lieu et métier (présomption)','dirigeant+lieu':'prénom et nom du dirigeant, lieu et métier (présomption)'};
+const SITES={connu:'Site donné par une source (RGE, carte, saisie)',siren:'Site retrouvé, prouvé par le SIREN',presume:'Site retrouvé, présumé (nom et lieu)',aucun:'Aucun site connu'};
+const siteDe=f=>!f.site_web?'aucun':f.site_source!=='recherche'?'connu':f.site_preuve==='siren'?'siren':'presume';
+const ORDRE_CA=['moins de 100 k€','100 à 300 k€','300 k€ à 1 M€','1 à 3 M€','3 à 10 M€','10 M€ et plus'];
+const ORDRE_TAILLE=['Artisan seul','1 à 9 salariés','10 à 19 salariés','20 à 49 salariés','50 salariés et plus','Effectif inconnu'];
+const eur=n=>n==null||n===''?'':Number(n).toLocaleString('fr-FR')+' €';
+const tel=t=>String(t||'').replace(/^\+33(\d)(\d\d)(\d\d)(\d\d)(\d\d)$/,'0$1 $2 $3 $4 $5');
+let base=[],suivi={},vus=[],page=60,sel=null,db=null,dl=null;
+const F={q:'',prio:new Set(),contact:new Set(),profil:new Set(),taille:'',tent:'',ca:'',anc:'',emsrc:'',qmail:'',preuve:'',statut:'',seg:'',region:'',dep:'',tri:'score'};
+const statutDe=f=>(suivi[f.id]&&suivi[f.id].statut)||f.statut_commercial||'a_qualifier';
+function opts(el,vals,tous){el.innerHTML=`<option value="">${tous}</option>`+vals.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}
+function chips(el,obj,set){el.innerHTML=Object.entries(obj).map(([k,l])=>`<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="false">${esc(l)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.classList.toggle('on');b.setAttribute('aria-pressed',set.has(k));go()}}
+function filtrer(sauf){
+  const q=norm(F.q).split(/\s+/).filter(Boolean);
+  return base.filter(f=>{
+    if(F.prio.size&&!F.prio.has(f.priorite))return false;
+    for(const c of F.contact)if(!f[c])return false;
+    for(const p of F.profil)if(p==='sans_doublon'?f.meme_contact_que:!f[p])return false;
+    if(F.taille&&f.taille_libelle!==F.taille)return false;
+    if(F.tent&&f.type_entreprise!==F.tent)return false;
+    if(F.ca&&f.tranche_ca!==F.ca)return false;
+    if(F.anc&&f.anciennete!==F.anc)return false;
+    if(F.emsrc&&f.email_source!==F.emsrc)return false;
+    if(F.qmail&&f.qualite_email!==F.qmail)return false;
+    if(F.preuve&&siteDe(f)!==F.preuve)return false;
+    if(F.statut&&statutDe(f)!==F.statut)return false;
+    if(sauf!=='seg'&&F.seg&&f.segment!==F.seg)return false;
+    if(F.region&&f.region!==F.region)return false;
+    if(F.dep&&f.departement!==F.dep)return false;
+    if(q.length){const t=f._t||(f._t=norm([f.nom,f.sigle,f.enseignes,f.commune,f.code_postal,f.dirigeant,f.email,f.site_web,f.siren,f.rge_domaines,f.types_de_couverture].join(' ')));if(!q.every(w=>t.includes(w)))return false}
+    return true})}
+const TRIS={score:(a,b)=>b.score-a.score||a.nom.localeCompare(b.nom),nom:(a,b)=>a.nom.localeCompare(b.nom,'fr'),recent:(a,b)=>(b.date_creation||'').localeCompare(a.date_creation||''),ca:(a,b)=>(b.ca_dernier||0)-(a.ca_dernier||0)||b.score-a.score,dep:(a,b)=>(a.departement||'').localeCompare(b.departement||'')||b.score-a.score};
+function go(reset=true){
+  if(reset)page=60;
+  vus=filtrer().sort(TRIS[F.tri]);
+  const parSeg={};for(const f of filtrer('seg'))parSeg[f.segment]=(parSeg[f.segment]||0)+1;
+  const max=Math.max(1,...Object.values(parSeg));
+  $('#seg').innerHTML=Object.entries(parSeg).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" class="${F.seg===k?'on':''}" data-k="${esc(k)}"><i style="width:${(100*n/max).toFixed(1)}%"></i><span>${esc(SEG[k]||k)}</span><b>${n.toLocaleString('fr-FR')}</b></button>`).join('');
+  $('#count').textContent=`${vus.length.toLocaleString('fr-FR')} fiche${vus.length>1?'s':''}`;
+  const n=new Set(vus.filter(f=>f.email&&!f.meme_contact_que).map(f=>f.email)).size;$('#cpmail').textContent=`Copier les e-mails (${n.toLocaleString('fr-FR')})`;$('#cpmail').disabled=!n;
+  rows()}
+function rows(){
+  $('#rows').innerHTML=vus.length?vus.slice(0,page).map(f=>{
+    const st=statutDe(f);
+    return `<div class="row${sel===f?' sel':''}" data-id="${esc(f.id)}" tabindex="0" role="button">
+      <div class="sc ${esc(f.priorite)}" title="Score ${f.score}, priorité ${esc(f.priorite)}">${f.score}</div>
+      <div><div class="nm">${esc(f.nom)}${f.enseignes?` <span class="sub">· ${esc(f.enseignes.split(' | ')[0])}</span>`:''}</div>
+      <div class="sub">${esc(SEG[f.segment]||f.segment)} · ${esc(f.commune||'')}${f.departement?` (${esc(f.departement)})`:''}${f.taille_libelle?` · ${esc(f.taille_libelle)}`:''}${f.dirigeant?` · ${esc(f.dirigeant.replace(/ \([^)]*\)/,''))}`:''}</div></div>
+      <div class="tags">${st!=='a_qualifier'?`<span class="tag st">${esc(STATUTS[st]||st)}</span>`:''}${f.email?'<span class="tag y">e-mail</span>':''}${f.telephone?`<span class="tag y">${f.telephone_mobile?'portable':'tél.'}</span>`:''}${f.site_web?'<span class="tag">site</span>':''}${f.est_rge?'<span class="tag">RGE</span>':''}${f.nouvelle?'<span class="tag st">nouvelle</span>':''}</div></div>`}).join(''):'<div class="empty">Aucune fiche ne correspond. Retirez un filtre.</div>';
+  $('#plus').hidden=vus.length<=page}
+const lien=(u,t)=>/^https?:\/\//i.test(u)?`<a href="${esc(u)}" rel="noopener" target="_blank">${esc(t||u)}</a>`:esc(t||u);
+const site=u=>u?lien(/^https?:/.test(u)?u:'https://'+u,u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')):'';
+const kv=pairs=>{const p=pairs.filter(x=>x[1]);return p.length?`<dl class="kv">${p.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:''};
+const cp=(v,t)=>`${esc(t||v)} <button class="cp" type="button" data-cp="${esc(v)}">Copier</button>`;
+const src=s=>s?` <span class="msg">(${esc(SRC[s]||s)})</span>`:'';
+function fiche(f){
+  sel=f;$('#wrap').classList.toggle('nofiche',!f);rows();if(!f)return;
+  const s=suivi[f.id]||{};const presume=f.site_source==='recherche'&&f.site_preuve&&f.site_preuve!=='siren';
+  $('#fiche').innerHTML=`<button class="btn close" id="fermer" type="button">Fermer</button>
+  <h2>${esc(f.nom)}</h2><div class="sub">${esc([f.enseignes,f.sigle].filter(Boolean).join(' · '))}</div>
+  <p><span class="sc ${esc(f.priorite)}" style="display:inline-grid;width:36px;height:36px;font-size:14px;vertical-align:middle">${f.score}</span>
+  ${esc(SEG[f.segment]||f.segment)}${f.taille_libelle?' · '+esc(f.taille_libelle):''}<br><span class="msg">${esc(f.detail_score||'')}</span></p>
+  ${presume?`<div class="alerte">Site attribué par ${esc(PREUVE[f.site_preuve]||f.site_preuve)} : il n'affiche pas le SIREN de l'entreprise. À vérifier d'un coup d'œil avant d'écrire.</div>`:''}
+  ${f.meme_contact_que?`<div class="alerte">Même e-mail ou même téléphone qu'une entreprise mieux classée (${esc(f.meme_contact_que)}) : cette fiche ne sort pas dans les listes d'envoi.</div>`:''}
+  ${f.releve_laser==='non'?`<div class="alerte">Pas de relevé laser public dans ce département : le métré par l'adresse n'y marche pas, il reste les photos de drone.</div>`:''}
+  <h3>Contact</h3>${kv([['E-mail',f.email&&cp(f.email)+src(f.email_source)],['Type d\'adresse',esc(f.qualite_email)],['Autres e-mails',esc(f.emails_autres)],['Téléphone',f.telephone&&cp(f.telephone,tel(f.telephone))+(f.telephone_mobile?' <span class="msg">portable</span>':'')+src(f.telephone_source)],['Autres tél.',esc(String(f.telephones_autres||'').split(' | ').map(tel).join(', '))],['Site',site(f.site_web)+(f.site_web?src(f.site_source):'')],['Preuve du site',f.site_source==='recherche'?esc(PREUVE[f.site_preuve]||f.site_preuve):''],['Facebook',f.facebook&&lien(f.facebook,'Facebook')],['Instagram',f.instagram&&lien(f.instagram,'Instagram')],['LinkedIn',f.linkedin&&lien(f.linkedin,'LinkedIn')]])||'<p class="msg">Aucune coordonnée publiée trouvée pour l\'instant.</p>'}
+  <h3>Entreprise</h3>${kv([['Taille',esc(f.taille_libelle)],['Effectif déclaré',esc(f.tranche_effectif_libelle)],['Type',esc(f.type_entreprise)],['Chiffre d\'affaires',f.ca_dernier?esc(eur(f.ca_dernier)+(f.ca_annee?' ('+f.ca_annee+')':'')):esc(f.tranche_ca)],['Résultat net',f.resultat_net?esc(eur(f.resultat_net)+(f.ca_annee?' ('+f.ca_annee+')':'')):''],['Créée le',esc(f.date_creation)+(f.nouvelle?' <span class="tag st">moins de 90 jours</span>':'')],['Ancienneté',esc(ANC[f.anciennete]||'')],['Qualifiée RGE',f.est_rge?'oui':''],['Domaines RGE',esc(f.rge_domaines).replace(/ \| /g,'<br>')],['Organismes',esc(f.rge_organismes)],['Label',f.est_patrimoine_vivant==='oui'?'Entreprise du patrimoine vivant':'']])}
+  <h3>Ce que les échanges ont appris</h3>${kv([['Couvertures posées',esc(f.types_de_couverture)],['Logiciel de devis',esc(f.logiciel_de_devis)],['Devis par mois',esc(f.nb_devis_par_mois)],['A un drone',esc(f.a_un_drone)]])||'<p class="msg">Rien encore : à noter après le premier échange (types de couverture, devis par mois, drone).</p>'}
+  <h3>Identité</h3>${kv([['SIREN',f.siren&&lien('https://annuaire-entreprises.data.gouv.fr/entreprise/'+f.siren,f.siren)],['Dirigeant',esc([f.dirigeant,f.dirigeant_qualite].filter(Boolean).join(', '))],['Forme',esc(f.forme_juridique)],['Activité',esc([f.naf,f.naf_libelle].filter(Boolean).join(' · '))],['Adresse',esc(f.adresse||[f.code_postal,f.commune].filter(Boolean).join(' '))],['Région',esc(f.region)],['Source',esc(f.source==='osm'?'OpenStreetMap (non retrouvée au registre)':f.source==='registre'?'Registre des entreprises':f.source)]])}
+  <h3>Suivi commercial</h3>
+  <label class="f" for="s-statut">Statut</label><select id="s-statut">${Object.entries(STATUTS).map(([k,l])=>`<option value="${k}"${statutDe(f)===k?' selected':''}>${l}</option>`).join('')}</select>
+  <label class="f" for="s-date">Dernier contact</label><input type="date" id="s-date" value="${esc(s.date_dernier_contact||f.date_dernier_contact||'')}">
+  <label class="f" for="s-action">Prochaine action</label><input type="text" id="s-action" value="${esc(s.prochaine_action||f.prochaine_action||'')}">
+  <label class="f" for="s-notes">Notes</label><textarea id="s-notes">${esc(s.notes||f.notes||'')}</textarea>
+  <div class="save"><button class="btn p" id="s-ok" type="button">Enregistrer</button><span class="msg" id="s-msg">${db?(s.maj?'Enregistré le '+esc(new Date(s.maj).toLocaleString('fr-FR')):''):'Suivi indisponible dans cette vue : les changements ne seront pas gardés.'}</span></div>`;
+  $('#fermer').onclick=()=>fiche(null);
+  $('#s-ok').onclick=async()=>{
+    if(!db){$('#s-msg').textContent='Impossible d\'enregistrer ici.';return}
+    const v={statut:$('#s-statut').value,date_dernier_contact:$('#s-date').value,prochaine_action:$('#s-action').value.trim(),notes:$('#s-notes').value.trim(),nom:f.nom,maj:Date.now()};
+    $('#s-ok').disabled=true;$('#s-msg').textContent='Enregistrement…';
+    try{await db.collection('suivi').doc(f.id).set(v);suivi[f.id]=v;$('#s-msg').textContent='Enregistré.';go(false)}
+    catch(e){$('#s-msg').textContent=e&&e.code==='invalid_argument'?'Vous n\'avez pas le droit d\'écrire ici.':'Échec de l\'enregistrement, réessayez.'}
+    $('#s-ok').disabled=false}}
+const COLS=['id','siren','nom','enseignes','segment','taille_libelle','type_entreprise','ca_dernier','ca_annee','tranche_ca','score','priorite','statut','email','email_source','qualite_email','emails_autres','telephone','telephone_mobile','site_web','site_source','site_preuve','facebook','instagram','linkedin','est_rge','rge_domaines','dirigeant','dirigeant_qualite','adresse','code_postal','commune','departement','region','date_creation','meme_contact_que','types_de_couverture','logiciel_de_devis','nb_devis_par_mois','a_un_drone','prochaine_action','notes'];
+function csv(){const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return '﻿'+COLS.join(';')+'\n'+vus.map(f=>{const s=suivi[f.id]||{};return COLS.map(k=>c(k==='statut'?STATUTS[statutDe(f)]:k==='notes'?(s.notes||f.notes):k==='prochaine_action'?(s.prochaine_action||f.prochaine_action):f[k])).join(';')}).join('\n')}
+$('#csv').onclick=async()=>{
+  const nom=`couvreurs-${new Date().toLocaleDateString('fr-CA')}.csv`;
+  if(dl){try{await dl.save({filename:nom,data:new Blob([csv()],{type:'text/csv'})});$('#note').textContent=`${vus.length} fiches exportées.`;return}catch(e){}}
+  try{await navigator.clipboard.writeText(csv());$('#note').textContent='Téléchargement indisponible ici : le CSV a été copié, collez-le dans un tableur.'}catch(e){$('#note').textContent='Export impossible dans cette vue.'}};
+$('#cpmail').onclick=async()=>{const m=[...new Set(vus.filter(f=>f.email&&!f.meme_contact_que).map(f=>f.email))];try{await navigator.clipboard.writeText(m.join(', '));$('#note').textContent=`${m.length} e-mails copiés. Rappel : aucun envoi sans campagne validée ; se présenter et proposer de refuser dans chaque message.`}catch(e){$('#note').textContent='Copie refusée par le navigateur.'}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cp]');if(b){try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copié'}catch(_){}}});
+$('#rows').onclick=e=>{const r=e.target.closest('.row');if(r)fiche(base.find(f=>f.id===r.dataset.id))};
+$('#rows').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('.row');if(r)fiche(base.find(f=>f.id===r.dataset.id))}};
+$('#plus').onclick=()=>{page+=60;rows()};
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;F.seg=F.seg===b.dataset.k?'':b.dataset.k;go()};
+let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{F.q=e.target.value;go()},180)};
+const SELECTS=['taille','tent','ca','anc','emsrc','qmail','preuve','statut','region','dep'];
+for(const k of SELECTS.concat('tri'))$('#'+k).onchange=e=>{F[k]=e.target.value;go()};
+$('#ft').onclick=()=>$('#filtres').classList.toggle('open');
+$('#raz').onclick=()=>{F.q='';F.seg='';for(const k of SELECTS){F[k]='';$('#'+k).value=''}F.prio.clear();F.contact.clear();F.profil.clear();
+  document.querySelectorAll('.chip.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')});$('#q').value='';go()};
+chips($('#prio'),{A:'A',B:'B',C:'C'},F.prio);chips($('#contact'),CONTACT,F.contact);chips($('#profil'),PROFIL,F.profil);
+new ResizeObserver(()=>document.documentElement.style.setProperty('--th',$('#top').offsetHeight+'px')).observe($('#top'));
+function kpis(){const n=k=>base.filter(f=>f[k]).length;const fr=x=>x.toLocaleString('fr-FR');
+  $('#kpis').innerHTML=[['Fiches',fr(base.length)],['avec e-mail',fr(n('email'))],['avec téléphone',fr(n('telephone'))],['avec site',fr(n('site_web'))],['Prospects A',fr(base.filter(f=>f.priorite==='A'&&f.relation!=='prescripteur').length),'a']].map(([l,v,c])=>`<div class="kpi ${c||''}"><span class="num">${v}</span><span>${l}</span></div>`).join('')}
+async function charger(){
+  try{const r=await ouvrirBase();const lec=r.body.getReader();const parts=[];let recu=0;
+    for(;;){const {done,value}=await lec.read();if(done)break;parts.push(value);recu+=value.length;$('#load').textContent=`Chargement de la base… ${(recu/1048576).toFixed(1)} Mo`}
+    base=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+  }catch(e){$('#rows').innerHTML='<div class="empty">La base n\'a pas pu être chargée.</div>';return}
+  const uniq=k=>[...new Set(base.map(f=>f[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const ord=(o,v)=>v.sort((a,b)=>((o.indexOf(a)+1)||99)-((o.indexOf(b)+1)||99)||a.localeCompare(b,'fr'));
+  opts($('#statut'),Object.entries(STATUTS),'Tous');
+  opts($('#taille'),ord(ORDRE_TAILLE,uniq('taille_libelle')).map(v=>[v,v]),'Toutes');
+  opts($('#tent'),uniq('type_entreprise').map(v=>[v,v]),'Tous');
+  opts($('#ca'),ord(ORDRE_CA,uniq('tranche_ca')).map(v=>[v,v]),'Tous');
+  opts($('#anc'),Object.entries(ANC),'Toutes');
+  opts($('#emsrc'),uniq('email_source').map(v=>[v,SRC[v]||v]),'Toutes');
+  opts($('#qmail'),uniq('qualite_email').map(v=>[v,v]),'Tous');
+  opts($('#preuve'),Object.entries(SITES),'Tous');
+  opts($('#region'),uniq('region').map(v=>[v,v]),'Toutes');opts($('#dep'),uniq('departement').map(v=>[v,v]),'Tous');
+  $('#maj').textContent=`Registre des entreprises, liste RGE, OpenStreetMap et sites des couvreurs · ${base.length.toLocaleString('fr-FR')} entreprises du toit en France, hors celles qui ont refusé la prospection`;
+  kpis();go();fiche(null)}
+charger();
+(async()=>{
+  const c=window.claude;if(!c||!c.use)return;
+  c.use('downloads').then(d=>{dl=d}).catch(()=>{});
+  try{db=await c.use('db')}catch(e){db=null}
+  if(!db){if(sel)fiche(sel);return}
+  const t=setTimeout(()=>{$('#note').textContent='Le suivi commercial n\'est pas encore joignable : les statuts affichés peuvent dater.'},10000);
+  db.collection('suivi').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(t);$('#note').textContent=''}
+    suivi={};for(const d of s.docs)if(d.exists)suivi[d.id]=d.data();if(base.length)go(false)},
+    e=>{clearTimeout(t);$('#note').textContent='Suivi commercial indisponible pour cette visite.'});
+  if(sel)fiche(sel)})();
+}
+</script>
+</body>
+</html>

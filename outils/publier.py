@@ -4,6 +4,7 @@
 Les pages viennent des projets (sources de vérité, à ne pas éditer ici) :
   Ceramist   : ceramist_commercial/page/index.html + base.json
   Predisport : predisport_commercial/artefact/index.html + base.json
+  Toiture    : toiture_commercial/page/index.html + base.json (python3 -I toiture_commercial/scripts/exporter_page.py)
 Le script :
   1. recopie chaque page dans <base>/index.html en la branchant sur commun.js (connexion AdminTool, suivi partagé) ;
   2. compresse base.json et l'envoie dans le seau PRIVÉ `bases-commerciales` du projet Supabase AdminTool
@@ -11,7 +12,7 @@ Le script :
   3. commite et pousse le site (sauf --sans-git).
 
 Usage (depuis n'importe où) :
-  python3 -I bases-commerciales/outils/publier.py                 # les deux bases
+  python3 -I bases-commerciales/outils/publier.py                 # toutes les bases
   python3 -I bases-commerciales/outils/publier.py predisport      # une seule
   python3 -I bases-commerciales/outils/publier.py --sans-envoi    # pages seulement, sans toucher aux données
 Jeton : ~/.supabase/access-token (CLI Supabase connectée). Python standard seulement.
@@ -19,6 +20,7 @@ Jeton : ~/.supabase/access-token (CLI Supabase connectée). Python standard seul
 
 import argparse
 import gzip
+import hashlib
 import json
 import pathlib
 import subprocess
@@ -32,16 +34,20 @@ SEAU = "bases-commerciales"
 BASES = {
     "ceramist": DEV / "ceramist_commercial/page",
     "predisport": DEV / "predisport_commercial/artefact",
+    "toiture": DEV / "toiture_commercial/page",
 }
 
 
 def page(nom: str, dossier: pathlib.Path) -> None:
     html = (dossier / "index.html").read_text(encoding="utf-8")
+    # L'empreinte de commun.js dans son adresse : un navigateur qui garde l'ancien en mémoire le recharge dès qu'il
+    # change (sans elle, la page restait sur l'ancienne connexion par code après une mise à jour, le 08/12/2026).
+    version = hashlib.sha256((SITE / "commun.js").read_bytes()).hexdigest()[:10]
     remplacements = [
         ('<html lang="fr">', f'<html lang="fr" data-base="{nom}">'),
         ('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">'),
         ("fetch('base.json')", "ouvrirBase()"),
-        ("<script>", '<script src="../commun.js"></script>\n<script>'),
+        ("<script>", f'<script src="../commun.js?v={version}"></script>\n<script>'),
     ]
     for avant, apres in remplacements:
         if html.count(avant) != 1:
@@ -74,7 +80,7 @@ def envoyer(nom: str, dossier: pathlib.Path, cle: str) -> None:
 
 def main() -> None:
     a = argparse.ArgumentParser()
-    a.add_argument("bases", nargs="*", help="ceramist, predisport (défaut : les deux)")
+    a.add_argument("bases", nargs="*", help="ceramist, predisport, toiture (défaut : toutes)")
     a.add_argument("--sans-envoi", action="store_true")
     a.add_argument("--sans-git", action="store_true")
     args = a.parse_args()

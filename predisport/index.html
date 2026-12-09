@@ -141,7 +141,8 @@ textarea{min-height:90px;resize:vertical}
   </main>
   <section class="fiche" id="fiche" aria-live="polite"></section>
 </div>
-<script src="../commun.js?v=845cb8e115"></script>
+<script src="../commun.js?v=d8d55f0feb"></script>
+<script src="../journal.js?v=c74816fe93"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -160,7 +161,9 @@ const liste=s=>String(s||'').split(',').map(x=>x.trim().toLowerCase()).filter(Bo
 const srcs=f=>String(f.source||'').split(' + ').map(s=>s.replace(/ \(.*$/,'')).filter(Boolean);
 let base=[],suivi={},vus=[],page=60,sel=null,db=null,dl=null;
 const F={q:'',prio:new Set(),rel:new Set(),noto:new Set(),contact:new Set(),mer:new Set(),seg:'',pays:'',region:'',dep:'',aud:'',spe:'',lang:'',statut:'',tent:'',ca:'',src:'',tri:'score'};
-const statutDe=f=>(suivi[f.id]&&suivi[f.id].statut)||f.statut_commercial||'a_qualifier';
+const J=window.Journal; // « Actions et relances » du minisite (bases-commerciales/journal.js) ; absent hors de lui
+const statutBrut=f=>(suivi[f.id]&&suivi[f.id].statut)||f.statut_commercial||'a_qualifier';
+const statutDe=f=>J?J.statut(f.id,statutBrut(f)):statutBrut(f); // un message parti vaut « contacté », une désinscription ferme la fiche
 function opts(el,vals,tous){el.innerHTML=`<option value="">${tous}</option>`+vals.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}
 function chips(el,obj,set){el.innerHTML=Object.entries(obj).map(([k,l])=>`<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="false">${esc(l)}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.classList.toggle('on');b.setAttribute('aria-pressed',set.has(k));go()}}
@@ -180,6 +183,7 @@ function filtrer(sauf){
     if(F.spe&&!liste(f.specialites).includes(F.spe))return false;
     if(F.lang&&!String(f.langue_app||'').split('/').includes(F.lang))return false;
     if(F.statut&&statutDe(f)!==F.statut)return false;
+    if(J&&!J.garde(f))return false;
     if(F.tent&&f.type_entreprise!==F.tent)return false;
     if(F.ca&&f.tranche_ca!==F.ca)return false;
     if(F.src&&!srcs(f).includes(F.src))return false;
@@ -205,7 +209,7 @@ function rows(){
       <div class="sc ${esc(f.priorite)}" title="Score ${f.score}, priorité ${esc(f.priorite)}">${f.score}</div>
       <div><div class="nm">${esc(f.nom)}${f.contact_nom&&f.contact_nom!==f.nom?` <span class="sub">· ${esc(f.contact_nom)}</span>`:''}</div>
       <div class="sub">${esc(SEG[f.segment]||f.segment)}${f.sous_type&&!/^(Magasin de pêche|Club de pêche)$/.test(f.sous_type)?' ('+esc(f.sous_type)+')':''} · ${esc([f.commune,f.pays_nom].filter(Boolean).join(', '))}${f.km_cote!=null?` · ${f.km_cote<1?'en bord de mer':esc(Math.round(f.km_cote))+' km de la mer'}`:''}</div></div>
-      <div class="tags">${st!=='a_qualifier'?`<span class="tag st">${esc(STATUTS[st]||st)}</span>`:''}${f.audience?`<span class="tag st">${esc(abo(f.audience))}</span>`:''}${f.notoriete==='connu'?'<span class="tag st">connu</span>':''}${f.email?'<span class="tag y">e-mail</span>':''}${f.telephone?'<span class="tag y">tél.</span>':''}${f.instagram?'<span class="tag y">insta</span>':''}${f.youtube?'<span class="tag y">youtube</span>':''}${f.tiktok?'<span class="tag y">tiktok</span>':''}${f.site_web?'<span class="tag">site</span>':''}</div></div>`}).join(''):'<div class="empty">Aucune fiche ne correspond. Retire un filtre.</div>';
+      <div class="tags">${J?J.etiquettes(f.id):''}${st!=='a_qualifier'?`<span class="tag st">${esc(STATUTS[st]||st)}</span>`:''}${f.audience?`<span class="tag st">${esc(abo(f.audience))}</span>`:''}${f.notoriete==='connu'?'<span class="tag st">connu</span>':''}${f.email?'<span class="tag y">e-mail</span>':''}${f.telephone?'<span class="tag y">tél.</span>':''}${f.instagram?'<span class="tag y">insta</span>':''}${f.youtube?'<span class="tag y">youtube</span>':''}${f.tiktok?'<span class="tag y">tiktok</span>':''}${f.site_web?'<span class="tag">site</span>':''}</div></div>`}).join(''):'<div class="empty">Aucune fiche ne correspond. Retire un filtre.</div>';
   $('#plus').hidden=vus.length<=page}
 const lien=(u,t)=>/^https:\/\//i.test(u)||/^http:\/\//i.test(u)?`<a href="${esc(u)}" rel="noopener" target="_blank">${esc(t||u)}</a>`:esc(t||u);
 const site=u=>u?lien(/^https?:/.test(u)?u:'https://'+u,u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')):'';
@@ -213,7 +217,7 @@ const kv=pairs=>{const p=pairs.filter(x=>x[1]);return p.length?`<dl class="kv">$
 const cp=v=>`${esc(v)} <button class="cp" type="button" data-cp="${esc(v)}">Copier</button>`;
 const ab=n=>n?` <span class="msg">(${esc(fr(n))} abonnés)</span>`:'';
 function fiche(f){
-  sel=f;$('#wrap').classList.toggle('nofiche',!f);rows();if(!f)return;
+  sel=f;$('#wrap').classList.toggle('nofiche',!f);rows();if(!f){J&&J.fiche(null);return}
   const s=suivi[f.id]||{};
   $('#fiche').innerHTML=`<button class="btn close" id="fermer" type="button">Fermer</button>
   <h2>${esc(f.nom)}</h2><div class="sub">${esc([f.enseignes,f.raison_sociale&&f.raison_sociale.toLowerCase()!==f.nom.toLowerCase()?f.raison_sociale:''].filter(Boolean).join(' · '))}</div>
@@ -225,13 +229,14 @@ function fiche(f){
   <h3>Lieu</h3>${kv([['Adresse',esc([f.adresse,f.code_postal,f.commune].filter(Boolean).join(' '))],['Région',esc(f.region)],['Département',esc(f.departement)],['Pays',esc(f.pays_nom)],['Langue de l\'app',esc(f.langue_app)],['Carte',f.lat!=null?lien(`https://www.openstreetmap.org/?mlat=${+f.lat}&mlon=${+f.lon}#map=15/${+f.lat}/${+f.lon}`,'Voir sur la carte'):'']])}
   <h3>Entreprise</h3>${kv([['SIREN',f.siren&&lien('https://annuaire-entreprises.data.gouv.fr/entreprise/'+encodeURIComponent(f.siren),f.siren)],['Dirigeant',esc([f.dirigeant,f.dirigeant_qualite].filter(Boolean).join(', '))],['Forme',esc(f.forme_juridique)],['Catégorie',esc(f.type_entreprise)],['Salariés',esc(f.tranche_salaries)],['Établissements',f.nb_etablissements?esc(f.nb_etablissements):''],['Chiffre d\'affaires',f.ca_dernier?esc(eur(f.ca_dernier)+(f.ca_annee?' ('+f.ca_annee+')':'')):''],['Résultat net',esc(eur(f.resultat_net))],['Créée le',esc(f.date_creation)],['Activité (NAF)',esc(f.naf)],['Prospection',f.opposition_prospection?'Opposée à la prospection commerciale (registre)':'']])||'<p class="msg">Pas d\'identité d\'entreprise relevée.</p>'}
   <h3>Source</h3>${kv([['Relevé',esc(f.source)],['Page lue',f.source_url&&lien(f.source_url,f.source_url.replace(/^https?:\/\/(www\.)?/,'').slice(0,60))],['OpenStreetMap',f.osm_url&&lien(f.osm_url,'fiche OSM')],['Date',esc(f.date_releve)]])}
+  <div id="j-fiche"></div>
   <h3>Suivi commercial</h3>
   <label class="f" for="s-statut">Statut</label><select id="s-statut">${Object.entries(STATUTS).map(([k,l])=>`<option value="${k}"${statutDe(f)===k?' selected':''}>${l}</option>`).join('')}</select>
   <label class="f" for="s-date">Dernier contact</label><input type="date" id="s-date" value="${esc(s.date_dernier_contact||f.date_dernier_contact||'')}">
   <label class="f" for="s-action">Prochaine action</label><input type="text" id="s-action" value="${esc(s.prochaine_action||f.prochaine_action||'')}">
   <label class="f" for="s-notes">Notes</label><textarea id="s-notes">${esc(s.notes||f.notes||'')}</textarea>
   <div class="save"><button class="btn p" id="s-ok" type="button">Enregistrer</button><span class="msg" id="s-msg">${db?(s.maj?'Enregistré le '+esc(new Date(s.maj).toLocaleString('fr-FR')):''):'Suivi indisponible dans cette vue : les changements ne seront pas gardés.'}</span></div>`;
-  $('#fermer').onclick=()=>fiche(null);
+  $('#fermer').onclick=()=>fiche(null);J&&J.fiche(f);
   $('#s-ok').onclick=async()=>{
     if(!db){$('#s-msg').textContent='Impossible d\'enregistrer ici.';return}
     const v={statut:$('#s-statut').value,date_dernier_contact:$('#s-date').value,prochaine_action:$('#s-action').value.trim(),notes:$('#s-notes').value.trim(),nom:f.nom,maj:Date.now()};
@@ -258,7 +263,7 @@ const SELS=['pays','region','dep','aud','spe','lang','statut','tent','ca','src',
 for(const k of SELS)$('#'+k).onchange=e=>{F[k]=e.target.value;go()};
 $('#ft').onclick=()=>$('#filtres').classList.toggle('open');
 $('#raz').onclick=()=>{for(const k of SELS)if(k!=='tri'){F[k]='';$('#'+k).value=''}F.q='';$('#q').value='';F.seg='';for(const k of ['prio','rel','noto','contact','mer'])F[k].clear();
-  document.querySelectorAll('.chip.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')});go()};
+  document.querySelectorAll('.chip.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')});J&&J.raz();go()};
 chips($('#prio'),{A:'A',B:'B',C:'C'},F.prio);chips($('#rel'),REL,F.rel);chips($('#noto'),NOTO,F.noto);chips($('#contact'),CONTACT,F.contact);chips($('#mer'),MER,F.mer);
 new ResizeObserver(()=>document.documentElement.style.setProperty('--th',$('#top').offsetHeight+'px')).observe($('#top'));
 function kpis(){const n=k=>base.filter(f=>f[k]).length;
@@ -279,6 +284,9 @@ async function charger(){
   $('#maj').textContent=`Magasins, guides, clubs, créateurs, pêcheurs connus et moins connus, marques, médias et fédérations de la pêche en mer en Europe · registre des entreprises, OpenStreetMap, sites des acteurs et recherche web · ${fr(base.length)} acteurs`;
   kpis();go();fiche(null)}
 charger();
+// « Actions et relances » : journal des actions, relances datées et campagnes, communs aux trois bases du minisite.
+J&&J.brancher({vus:()=>vus,ouvrir:id=>{const f=base.find(x=>x.id===id);if(f)fiche(f);return !!f},rafraichir:r=>{if(base.length)go(!!r)},statuts:STATUTS,statutDe,
+  noterSuivi:async(f,ch)=>{if(!db)return;const s=suivi[f.id]||{};const v={statut:statutBrut(f),date_dernier_contact:s.date_dernier_contact||f.date_dernier_contact||'',prochaine_action:s.prochaine_action||f.prochaine_action||'',notes:s.notes||f.notes||'',...ch,nom:f.nom,maj:Date.now()};await db.collection('suivi').doc(f.id).set(v);suivi[f.id]=v}});
 (async()=>{
   const c=window.claude;if(!c||!c.use)return;
   c.use('downloads').then(d=>{dl=d}).catch(()=>{});

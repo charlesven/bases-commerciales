@@ -133,7 +133,8 @@ textarea{min-height:90px;resize:vertical}
   </main>
   <section class="fiche" id="fiche" aria-live="polite"></section>
 </div>
-<script src="../commun.js?v=845cb8e115"></script>
+<script src="../commun.js?v=d8d55f0feb"></script>
+<script src="../journal.js?v=c74816fe93"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -154,7 +155,9 @@ const eur=n=>n==null||n===''?'':Number(n).toLocaleString('fr-FR')+' €';
 const tel=t=>String(t||'').replace(/^\+33(\d)(\d\d)(\d\d)(\d\d)(\d\d)$/,'0$1 $2 $3 $4 $5');
 let base=[],suivi={},vus=[],page=60,sel=null,db=null,dl=null;
 const F={q:'',prio:new Set(),contact:new Set(),profil:new Set(),taille:'',tent:'',ca:'',anc:'',emsrc:'',qmail:'',preuve:'',statut:'',seg:'',region:'',dep:'',tri:'score'};
-const statutDe=f=>(suivi[f.id]&&suivi[f.id].statut)||f.statut_commercial||'a_qualifier';
+const J=window.Journal; // « Actions et relances » du minisite (bases-commerciales/journal.js) ; absent hors de lui
+const statutBrut=f=>(suivi[f.id]&&suivi[f.id].statut)||f.statut_commercial||'a_qualifier';
+const statutDe=f=>J?J.statut(f.id,statutBrut(f)):statutBrut(f); // un message parti vaut « contacté », une désinscription ferme la fiche
 function opts(el,vals,tous){el.innerHTML=`<option value="">${tous}</option>`+vals.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}
 function chips(el,obj,set){el.innerHTML=Object.entries(obj).map(([k,l])=>`<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="false">${esc(l)}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.classList.toggle('on');b.setAttribute('aria-pressed',set.has(k));go()}}
@@ -172,6 +175,7 @@ function filtrer(sauf){
     if(F.qmail&&f.qualite_email!==F.qmail)return false;
     if(F.preuve&&siteDe(f)!==F.preuve)return false;
     if(F.statut&&statutDe(f)!==F.statut)return false;
+    if(J&&!J.garde(f))return false;
     if(sauf!=='seg'&&F.seg&&f.segment!==F.seg)return false;
     if(F.region&&f.region!==F.region)return false;
     if(F.dep&&f.departement!==F.dep)return false;
@@ -185,7 +189,7 @@ function go(reset=true){
   const max=Math.max(1,...Object.values(parSeg));
   $('#seg').innerHTML=Object.entries(parSeg).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" class="${F.seg===k?'on':''}" data-k="${esc(k)}"><i style="width:${(100*n/max).toFixed(1)}%"></i><span>${esc(SEG[k]||k)}</span><b>${n.toLocaleString('fr-FR')}</b></button>`).join('');
   $('#count').textContent=`${vus.length.toLocaleString('fr-FR')} fiche${vus.length>1?'s':''}`;
-  const n=new Set(vus.filter(f=>f.email&&!f.meme_contact_que).map(f=>f.email)).size;$('#cpmail').textContent=`Copier les e-mails (${n.toLocaleString('fr-FR')})`;$('#cpmail').disabled=!n;
+  const n=new Set(vus.filter(f=>f.email&&!f.meme_contact_que&&statutDe(f)!=='ne_pas_contacter').map(f=>f.email)).size;$('#cpmail').textContent=`Copier les e-mails (${n.toLocaleString('fr-FR')})`;$('#cpmail').disabled=!n;
   rows()}
 function rows(){
   $('#rows').innerHTML=vus.length?vus.slice(0,page).map(f=>{
@@ -194,7 +198,7 @@ function rows(){
       <div class="sc ${esc(f.priorite)}" title="Score ${f.score}, priorité ${esc(f.priorite)}">${f.score}</div>
       <div><div class="nm">${esc(f.nom)}${f.enseignes?` <span class="sub">· ${esc(f.enseignes.split(' | ')[0])}</span>`:''}</div>
       <div class="sub">${esc(SEG[f.segment]||f.segment)} · ${esc(f.commune||'')}${f.departement?` (${esc(f.departement)})`:''}${f.taille_libelle?` · ${esc(f.taille_libelle)}`:''}${f.dirigeant?` · ${esc(f.dirigeant.replace(/ \([^)]*\)/,''))}`:''}</div></div>
-      <div class="tags">${st!=='a_qualifier'?`<span class="tag st">${esc(STATUTS[st]||st)}</span>`:''}${f.email?'<span class="tag y">e-mail</span>':''}${f.telephone?`<span class="tag y">${f.telephone_mobile?'portable':'tél.'}</span>`:''}${f.site_web?'<span class="tag">site</span>':''}${f.est_rge?'<span class="tag">RGE</span>':''}${f.nouvelle?'<span class="tag st">nouvelle</span>':''}</div></div>`}).join(''):'<div class="empty">Aucune fiche ne correspond. Retirez un filtre.</div>';
+      <div class="tags">${J?J.etiquettes(f.id):''}${st!=='a_qualifier'?`<span class="tag st">${esc(STATUTS[st]||st)}</span>`:''}${f.email?'<span class="tag y">e-mail</span>':''}${f.telephone?`<span class="tag y">${f.telephone_mobile?'portable':'tél.'}</span>`:''}${f.site_web?'<span class="tag">site</span>':''}${f.est_rge?'<span class="tag">RGE</span>':''}${f.nouvelle?'<span class="tag st">nouvelle</span>':''}</div></div>`}).join(''):'<div class="empty">Aucune fiche ne correspond. Retirez un filtre.</div>';
   $('#plus').hidden=vus.length<=page}
 const lien=(u,t)=>/^https?:\/\//i.test(u)?`<a href="${esc(u)}" rel="noopener" target="_blank">${esc(t||u)}</a>`:esc(t||u);
 const site=u=>u?lien(/^https?:/.test(u)?u:'https://'+u,u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')):'';
@@ -202,7 +206,7 @@ const kv=pairs=>{const p=pairs.filter(x=>x[1]);return p.length?`<dl class="kv">$
 const cp=(v,t)=>`${esc(t||v)} <button class="cp" type="button" data-cp="${esc(v)}">Copier</button>`;
 const src=s=>s?` <span class="msg">(${esc(SRC[s]||s)})</span>`:'';
 function fiche(f){
-  sel=f;$('#wrap').classList.toggle('nofiche',!f);rows();if(!f)return;
+  sel=f;$('#wrap').classList.toggle('nofiche',!f);rows();if(!f){J&&J.fiche(null);return}
   const s=suivi[f.id]||{};const presume=f.site_source==='recherche'&&f.site_preuve&&f.site_preuve!=='siren';
   $('#fiche').innerHTML=`<button class="btn close" id="fermer" type="button">Fermer</button>
   <h2>${esc(f.nom)}</h2><div class="sub">${esc([f.enseignes,f.sigle].filter(Boolean).join(' · '))}</div>
@@ -215,13 +219,14 @@ function fiche(f){
   <h3>Entreprise</h3>${kv([['Taille',esc(f.taille_libelle)],['Effectif déclaré',esc(f.tranche_effectif_libelle)],['Type',esc(f.type_entreprise)],['Chiffre d\'affaires',f.ca_dernier?esc(eur(f.ca_dernier)+(f.ca_annee?' ('+f.ca_annee+')':'')):esc(f.tranche_ca)],['Résultat net',f.resultat_net?esc(eur(f.resultat_net)+(f.ca_annee?' ('+f.ca_annee+')':'')):''],['Créée le',esc(f.date_creation)+(f.nouvelle?' <span class="tag st">moins de 90 jours</span>':'')],['Ancienneté',esc(ANC[f.anciennete]||'')],['Qualifiée RGE',f.est_rge?'oui':''],['Domaines RGE',esc(f.rge_domaines).replace(/ \| /g,'<br>')],['Organismes',esc(f.rge_organismes)],['Label',f.est_patrimoine_vivant==='oui'?'Entreprise du patrimoine vivant':'']])}
   <h3>Ce que les échanges ont appris</h3>${kv([['Couvertures posées',esc(f.types_de_couverture)],['Logiciel de devis',esc(f.logiciel_de_devis)],['Devis par mois',esc(f.nb_devis_par_mois)],['A un drone',esc(f.a_un_drone)]])||'<p class="msg">Rien encore : à noter après le premier échange (types de couverture, devis par mois, drone).</p>'}
   <h3>Identité</h3>${kv([['SIREN',f.siren&&lien('https://annuaire-entreprises.data.gouv.fr/entreprise/'+f.siren,f.siren)],['Dirigeant',esc([f.dirigeant,f.dirigeant_qualite].filter(Boolean).join(', '))],['Forme',esc(f.forme_juridique)],['Activité',esc([f.naf,f.naf_libelle].filter(Boolean).join(' · '))],['Adresse',esc(f.adresse||[f.code_postal,f.commune].filter(Boolean).join(' '))],['Région',esc(f.region)],['Source',esc(f.source==='osm'?'OpenStreetMap (non retrouvée au registre)':f.source==='registre'?'Registre des entreprises':f.source)]])}
+  <div id="j-fiche"></div>
   <h3>Suivi commercial</h3>
   <label class="f" for="s-statut">Statut</label><select id="s-statut">${Object.entries(STATUTS).map(([k,l])=>`<option value="${k}"${statutDe(f)===k?' selected':''}>${l}</option>`).join('')}</select>
   <label class="f" for="s-date">Dernier contact</label><input type="date" id="s-date" value="${esc(s.date_dernier_contact||f.date_dernier_contact||'')}">
   <label class="f" for="s-action">Prochaine action</label><input type="text" id="s-action" value="${esc(s.prochaine_action||f.prochaine_action||'')}">
   <label class="f" for="s-notes">Notes</label><textarea id="s-notes">${esc(s.notes||f.notes||'')}</textarea>
   <div class="save"><button class="btn p" id="s-ok" type="button">Enregistrer</button><span class="msg" id="s-msg">${db?(s.maj?'Enregistré le '+esc(new Date(s.maj).toLocaleString('fr-FR')):''):'Suivi indisponible dans cette vue : les changements ne seront pas gardés.'}</span></div>`;
-  $('#fermer').onclick=()=>fiche(null);
+  $('#fermer').onclick=()=>fiche(null);J&&J.fiche(f);
   $('#s-ok').onclick=async()=>{
     if(!db){$('#s-msg').textContent='Impossible d\'enregistrer ici.';return}
     const v={statut:$('#s-statut').value,date_dernier_contact:$('#s-date').value,prochaine_action:$('#s-action').value.trim(),notes:$('#s-notes').value.trim(),nom:f.nom,maj:Date.now()};
@@ -236,7 +241,7 @@ $('#csv').onclick=async()=>{
   const nom=`couvreurs-${new Date().toLocaleDateString('fr-CA')}.csv`;
   if(dl){try{await dl.save({filename:nom,data:new Blob([csv()],{type:'text/csv'})});$('#note').textContent=`${vus.length} fiches exportées.`;return}catch(e){}}
   try{await navigator.clipboard.writeText(csv());$('#note').textContent='Téléchargement indisponible ici : le CSV a été copié, collez-le dans un tableur.'}catch(e){$('#note').textContent='Export impossible dans cette vue.'}};
-$('#cpmail').onclick=async()=>{const m=[...new Set(vus.filter(f=>f.email&&!f.meme_contact_que).map(f=>f.email))];try{await navigator.clipboard.writeText(m.join(', '));$('#note').textContent=`${m.length} e-mails copiés. Rappel : aucun envoi sans campagne validée ; se présenter et proposer de refuser dans chaque message.`}catch(e){$('#note').textContent='Copie refusée par le navigateur.'}};
+$('#cpmail').onclick=async()=>{const m=[...new Set(vus.filter(f=>f.email&&!f.meme_contact_que&&statutDe(f)!=='ne_pas_contacter').map(f=>f.email))];try{await navigator.clipboard.writeText(m.join(', '));$('#note').textContent=`${m.length} e-mails copiés. Rappel : aucun envoi sans campagne validée ; se présenter et proposer de refuser dans chaque message.`}catch(e){$('#note').textContent='Copie refusée par le navigateur.'}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-cp]');if(b){try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copié'}catch(_){}}});
 $('#rows').onclick=e=>{const r=e.target.closest('.row');if(r)fiche(base.find(f=>f.id===r.dataset.id))};
 $('#rows').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('.row');if(r)fiche(base.find(f=>f.id===r.dataset.id))}};
@@ -247,7 +252,7 @@ const SELECTS=['taille','tent','ca','anc','emsrc','qmail','preuve','statut','reg
 for(const k of SELECTS.concat('tri'))$('#'+k).onchange=e=>{F[k]=e.target.value;go()};
 $('#ft').onclick=()=>$('#filtres').classList.toggle('open');
 $('#raz').onclick=()=>{F.q='';F.seg='';for(const k of SELECTS){F[k]='';$('#'+k).value=''}F.prio.clear();F.contact.clear();F.profil.clear();
-  document.querySelectorAll('.chip.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')});$('#q').value='';go()};
+  document.querySelectorAll('.chip.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')});$('#q').value='';J&&J.raz();go()};
 chips($('#prio'),{A:'A',B:'B',C:'C'},F.prio);chips($('#contact'),CONTACT,F.contact);chips($('#profil'),PROFIL,F.profil);
 new ResizeObserver(()=>document.documentElement.style.setProperty('--th',$('#top').offsetHeight+'px')).observe($('#top'));
 function kpis(){const n=k=>base.filter(f=>f[k]).length;const fr=x=>x.toLocaleString('fr-FR');
@@ -271,6 +276,9 @@ async function charger(){
   $('#maj').textContent=`Registre des entreprises, liste RGE, OpenStreetMap et sites des couvreurs · ${base.length.toLocaleString('fr-FR')} entreprises du toit en France, hors celles qui ont refusé la prospection`;
   kpis();go();fiche(null)}
 charger();
+// « Actions et relances » : journal des actions, relances datées et campagnes, communs aux trois bases du minisite.
+J&&J.brancher({vus:()=>vus,ouvrir:id=>{const f=base.find(x=>x.id===id);if(f)fiche(f);return !!f},rafraichir:r=>{if(base.length)go(!!r)},statuts:STATUTS,statutDe,
+  noterSuivi:async(f,ch)=>{if(!db)return;const s=suivi[f.id]||{};const v={statut:statutBrut(f),date_dernier_contact:s.date_dernier_contact||f.date_dernier_contact||'',prochaine_action:s.prochaine_action||f.prochaine_action||'',notes:s.notes||f.notes||'',...ch,nom:f.nom,maj:Date.now()};await db.collection('suivi').doc(f.id).set(v);suivi[f.id]=v}});
 (async()=>{
   const c=window.claude;if(!c||!c.use)return;
   c.use('downloads').then(d=>{dl=d}).catch(()=>{});

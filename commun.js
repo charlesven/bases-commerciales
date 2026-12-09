@@ -2,6 +2,7 @@
 // Compte : ceux du projet Supabase AdminTool inscrits dans `admins` (code à 6 chiffres reçu par e-mail).
 // Fiches : seau privé `bases-commerciales` (lien signé 5 min) ; suivi : table `commercial_suivi`, par la fonction
 // Edge `bases-commerciales`. Remplace les services de la page Claude (window.claude : 'db' et 'downloads').
+// Journal des actions et relances : window.journalApi (même fonction Edge), affiché par journal.js.
 (() => {
   const PROJET = 'https://ngkqxnjbzyutbnralfss.supabase.co';
   const CLE = 'sb_publishable_pu-nK7FYgka3jOcGX5BWjA_ho2IzMFH';
@@ -128,6 +129,17 @@
         return await local ? apiLocale('suivi', corps) : api('', corps);
       } }),
     }),
+  };
+  // Journal des actions, relances et campagnes (tables commercial_actions et commercial_campagnes) : lu et écrit par
+  // journal.js, la partie « Actions et relances » commune aux trois pages.
+  window.journalApi = {
+    lire: async () => await local ? apiLocale('journal/' + BASE) : api('?base=' + BASE + '&quoi=journal'),
+    fiche: async id => await local ? apiLocale('journal/' + BASE + '?fiche=' + encodeURIComponent(id))
+      : api('?base=' + BASE + '&quoi=actions&fiche=' + encodeURIComponent(id)),
+    ecrire: async corps => {
+      const o = { method: 'POST', body: JSON.stringify({ base: BASE, ...corps }) };
+      return await local ? apiLocale('journal', o) : api('', o);
+    },
   };
   const telechargements = {
     save: async ({ filename, data }) => {

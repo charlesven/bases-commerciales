@@ -6,7 +6,8 @@ Les pages viennent des projets (sources de vérité, à ne pas éditer ici) :
   Predisport : predisport_commercial/artefact/index.html + base.json
   Toiture    : toiture_commercial/page/index.html + base.json (python3 -I toiture_commercial/scripts/exporter_page.py)
 Le script :
-  1. recopie chaque page dans <base>/index.html en la branchant sur commun.js (connexion AdminTool, suivi partagé) ;
+  1. recopie chaque page dans <base>/index.html en la branchant sur commun.js (connexion AdminTool, suivi partagé)
+     et sur journal.js (« Actions et relances » : journal des actions, relances, campagnes) ;
   2. compresse base.json et l'envoie dans le seau PRIVÉ `bases-commerciales` du projet Supabase AdminTool
      (jamais dans le dépôt GitHub, qui est public : il ne contient que du code) ;
   3. commite et pousse le site (sauf --sans-git).
@@ -43,11 +44,12 @@ def page(nom: str, dossier: pathlib.Path) -> None:
     # L'empreinte de commun.js dans son adresse : un navigateur qui garde l'ancien en mémoire le recharge dès qu'il
     # change (sans elle, la page restait sur l'ancienne connexion par code après une mise à jour, le 08/12/2026).
     version = hashlib.sha256((SITE / "commun.js").read_bytes()).hexdigest()[:10]
+    journal = hashlib.sha256((SITE / "journal.js").read_bytes()).hexdigest()[:10]
     remplacements = [
         ('<html lang="fr">', f'<html lang="fr" data-base="{nom}">'),
         ('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">'),
         ("fetch('base.json')", "ouvrirBase()"),
-        ("<script>", f'<script src="../commun.js?v={version}"></script>\n<script>'),
+        ("<script>", f'<script src="../commun.js?v={version}"></script>\n<script src="../journal.js?v={journal}"></script>\n<script>'),
     ]
     for avant, apres in remplacements:
         if html.count(avant) != 1:

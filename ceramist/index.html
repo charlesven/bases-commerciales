@@ -140,7 +140,8 @@ textarea{min-height:90px;resize:vertical}
   </main>
   <section class="fiche" id="fiche" aria-live="polite"></section>
 </div>
-<script src="../commun.js?v=845cb8e115"></script>
+<script src="../commun.js?v=d8d55f0feb"></script>
+<script src="../journal.js?v=c74816fe93"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -157,7 +158,9 @@ const ORDRE_SAL=['0 (indépendant)','1 à 9','10 à 49','50 et plus','inconnu'];
 const eur=n=>n==null||n===''?'':Number(n).toLocaleString('fr-FR')+' €';
 let base=[],suivi={},vus=[],page=60,sel=null,db=null,dl=null;
 const F={q:'',prio:new Set(),contact:new Set(),travail:new Set(),reseau:new Set(),evt:'',pays:'',segc:'',tent:'',sal:'',ca:'',tech:'',prod:'',statut:'',seg:'',region:'',dep:'',tri:'score'};
-const statutDe=f=>(suivi[f.id]&&suivi[f.id].statut)||f.statut_commercial||'a_qualifier';
+const J=window.Journal; // « Actions et relances » du minisite (bases-commerciales/journal.js) ; absent hors de lui
+const statutBrut=f=>(suivi[f.id]&&suivi[f.id].statut)||f.statut_commercial||'a_qualifier';
+const statutDe=f=>J?J.statut(f.id,statutBrut(f)):statutBrut(f); // un message parti vaut « contacté », une désinscription ferme la fiche
 const liste=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
 function opts(el,vals,tous){el.innerHTML=`<option value="">${tous}</option>`+vals.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}
 function chips(el,obj,set){el.innerHTML=Object.entries(obj).map(([k,l])=>`<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="false">${esc(l)}</button>`).join('');
@@ -179,6 +182,7 @@ function filtrer(sauf){
     if(F.tech&&!liste(f.techniques).includes(F.tech))return false;
     if(F.prod&&!liste(f.produits).includes(F.prod))return false;
     if(F.statut&&statutDe(f)!==F.statut)return false;
+    if(J&&!J.garde(f))return false;
     if(sauf!=='seg'&&F.seg&&f.segment!==F.seg)return false;
     if(F.pays==='UE'){if(f.ue!=='oui')return false}else if(F.pays==='EUROPE'){if(f.zone!=='Europe')return false}
     else if(F.pays&&(f.pays||'FR')!==F.pays)return false;
@@ -194,7 +198,7 @@ function go(reset=true){
   const max=Math.max(1,...Object.values(parSeg));
   $('#seg').innerHTML=Object.entries(parSeg).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" class="${F.seg===k?'on':''}" data-k="${esc(k)}"><i style="width:${(100*n/max).toFixed(1)}%"></i><span>${esc(SEG[k]||k)}</span><b>${n.toLocaleString('fr-FR')}</b></button>`).join('');
   $('#count').textContent=`${vus.length.toLocaleString('fr-FR')} fiche${vus.length>1?'s':''}`;
-  const n=vus.filter(f=>f.email).length;$('#cpmail').textContent=`Copier les e-mails (${n.toLocaleString('fr-FR')})`;$('#cpmail').disabled=!n;
+  const n=new Set(vus.filter(f=>f.email&&statutDe(f)!=='ne_pas_contacter').map(f=>f.email)).size;$('#cpmail').textContent=`Copier les e-mails (${n.toLocaleString('fr-FR')})`;$('#cpmail').disabled=!n;
   rows()}
 function rows(){
   $('#rows').innerHTML=vus.length?vus.slice(0,page).map(f=>{
@@ -203,14 +207,14 @@ function rows(){
       <div class="sc ${esc(f.priorite)}" title="Score ${f.score}, priorité ${esc(f.priorite)}">${f.score}</div>
       <div><div class="nm">${esc(f.nom)}${f.enseignes?` <span class="sub">· ${esc(f.enseignes.split(' | ')[0])}</span>`:''}</div>
       <div class="sub">${esc(SEG[f.segment]||f.segment)} · ${esc(f.commune)}${f.departement?` (${esc(f.departement)})`:''}${f.pays&&f.pays!=='FR'?` · ${esc(f.pays_nom||f.pays)}`:''}${f.techniques?` · ${esc(f.techniques)}`:''}</div></div>
-      <div class="tags">${st!=='a_qualifier'?`<span class="tag st">${esc(STATUTS[st]||st)}</span>`:''}${f.email?'<span class="tag y">e-mail</span>':''}${f.telephone?'<span class="tag y">tél.</span>':''}${f.instagram?'<span class="tag y">insta</span>':''}${f.site_web?'<span class="tag">site</span>':''}${f.cours_eleves?'<span class="tag">cours</span>':''}${f.contact_alimentaire?'<span class="tag">alimentaire</span>':''}${f.imprime_3d?'<span class="tag st">3D</span>':''}${f.nb_actualites?'<span class="tag st">actu</span>':''}</div></div>`}).join(''):'<div class="empty">Aucune fiche ne correspond. Retire un filtre.</div>';
+      <div class="tags">${J?J.etiquettes(f.id):''}${st!=='a_qualifier'?`<span class="tag st">${esc(STATUTS[st]||st)}</span>`:''}${f.email?'<span class="tag y">e-mail</span>':''}${f.telephone?'<span class="tag y">tél.</span>':''}${f.instagram?'<span class="tag y">insta</span>':''}${f.site_web?'<span class="tag">site</span>':''}${f.cours_eleves?'<span class="tag">cours</span>':''}${f.contact_alimentaire?'<span class="tag">alimentaire</span>':''}${f.imprime_3d?'<span class="tag st">3D</span>':''}${f.nb_actualites?'<span class="tag st">actu</span>':''}</div></div>`}).join(''):'<div class="empty">Aucune fiche ne correspond. Retire un filtre.</div>';
   $('#plus').hidden=vus.length<=page}
 const lien=(u,t)=>/^https?:\/\//i.test(u)?`<a href="${esc(u)}" rel="noopener" target="_blank">${esc(t||u)}</a>`:esc(t||u);
 const site=u=>u?lien(/^https?:/.test(u)?u:'https://'+u,u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')):'';
 const kv=pairs=>{const p=pairs.filter(x=>x[1]);return p.length?`<dl class="kv">${p.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:''};
 const cp=v=>`${esc(v)} <button class="cp" type="button" data-cp="${esc(v)}">Copier</button>`;
 function fiche(f){
-  sel=f;$('#wrap').classList.toggle('nofiche',!f);rows();if(!f)return;
+  sel=f;$('#wrap').classList.toggle('nofiche',!f);rows();if(!f){J&&J.fiche(null);return}
   const s=suivi[f.id]||{};
   $('#fiche').innerHTML=`<button class="btn close" id="fermer" type="button">Fermer</button>
   <h2>${esc(f.nom)}</h2><div class="sub">${esc(f.enseignes||'')}</div>
@@ -223,13 +227,14 @@ function fiche(f){
   <h3>Actualités</h3>${(f.actualites||[]).length?'<ul class="actus">'+f.actualites.map(a=>`<li><span class="msg">${esc(a.date_publication||a.date_detectee)} · ${esc(a.type)}</span><br>${a.url?lien(a.url,a.titre):esc(a.titre)}${a.resume?`<br><span class="msg">${esc(a.resume)}</span>`:''}</li>`).join('')+'</ul>':'<p class="msg">Aucune actualité relevée pour l\'instant (site, registre, comptes, marchés).</p>'}
   <h3>Réseaux</h3>${kv([['Membre de',esc(f.associations).replace(/ \| /g,'<br>')],['A exposé à',esc(f.evenements).replace(/ \| /g,'<br>')],['Années vues',esc(f.annees_evenements)],['Organise des événements',esc(f.organise_evenements)],['Association',esc([f.type_association,f.rna&&('RNA '+f.rna)].filter(Boolean).join(' · '))],['Objet déclaré',esc(f.objet_association)]])||'<p class="msg">Cité par aucune association ni aucun marché connu.</p>'}
   <h3>Identité</h3>${kv([['SIREN',f.siren&&lien('https://annuaire-entreprises.data.gouv.fr/entreprise/'+f.siren,f.siren)],['Dirigeant',esc([f.dirigeant,f.dirigeant_qualite].filter(Boolean).join(', '))],['Forme',esc(f.forme_juridique)],['Activité',esc([f.naf,f.naf_libelle].filter(Boolean).join(' · '))],['Créée le',esc(f.date_creation)],['Effectif',esc(f.tranche_effectif)],['Adresse',esc([f.adresse,f.code_postal,f.commune].filter(Boolean).join(' '))],['Région',esc(f.region)],['Pays',esc(f.pays_nom||'France')],['Code activité',esc(f.nace)],['Label',f.est_patrimoine_vivant==='oui'?'Entreprise du patrimoine vivant':''],['Source',esc(f.source)]])}
+  <div id="j-fiche"></div>
   <h3>Suivi commercial</h3>
   <label class="f" for="s-statut">Statut</label><select id="s-statut">${Object.entries(STATUTS).map(([k,l])=>`<option value="${k}"${statutDe(f)===k?' selected':''}>${l}</option>`).join('')}</select>
   <label class="f" for="s-date">Dernier contact</label><input type="date" id="s-date" value="${esc(s.date_dernier_contact||f.date_dernier_contact||'')}">
   <label class="f" for="s-action">Prochaine action</label><input type="text" id="s-action" value="${esc(s.prochaine_action||f.prochaine_action||'')}">
   <label class="f" for="s-notes">Notes</label><textarea id="s-notes">${esc(s.notes||f.notes||'')}</textarea>
   <div class="save"><button class="btn p" id="s-ok" type="button">Enregistrer</button><span class="msg" id="s-msg">${db?(s.maj?'Enregistré le '+esc(new Date(s.maj).toLocaleString('fr-FR')):''):'Suivi indisponible dans cette vue : les changements ne seront pas gardés.'}</span></div>`;
-  $('#fermer').onclick=()=>fiche(null);
+  $('#fermer').onclick=()=>fiche(null);J&&J.fiche(f);
   $('#s-ok').onclick=async()=>{
     if(!db){$('#s-msg').textContent='Impossible d\'enregistrer ici.';return}
     const v={statut:$('#s-statut').value,date_dernier_contact:$('#s-date').value,prochaine_action:$('#s-action').value.trim(),notes:$('#s-notes').value.trim(),nom:f.nom,maj:Date.now()};
@@ -244,7 +249,7 @@ $('#csv').onclick=async()=>{
   const nom=`ceramistes-${new Date().toLocaleDateString('fr-CA')}.csv`;
   if(dl){try{await dl.save({filename:nom,data:new Blob([csv()],{type:'text/csv'})});$('#note').textContent=`${vus.length} fiches exportées.`;return}catch(e){}}
   try{await navigator.clipboard.writeText(csv());$('#note').textContent='Téléchargement indisponible ici : le CSV a été copié, colle-le dans un tableur.'}catch(e){$('#note').textContent='Export impossible dans cette vue.'}};
-$('#cpmail').onclick=async()=>{const m=[...new Set(vus.map(f=>f.email).filter(Boolean))];try{await navigator.clipboard.writeText(m.join(', '));$('#note').textContent=`${m.length} e-mails copiés. Rappel : se présenter et proposer de refuser dans chaque message.`}catch(e){$('#note').textContent='Copie refusée par le navigateur.'}};
+$('#cpmail').onclick=async()=>{const m=[...new Set(vus.filter(f=>statutDe(f)!=='ne_pas_contacter').map(f=>f.email).filter(Boolean))];try{await navigator.clipboard.writeText(m.join(', '));$('#note').textContent=`${m.length} e-mails copiés. Rappel : se présenter et proposer de refuser dans chaque message.`}catch(e){$('#note').textContent='Copie refusée par le navigateur.'}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-cp]');if(b){try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copié'}catch(_){}}});
 $('#rows').onclick=e=>{const r=e.target.closest('.row');if(r)fiche(base.find(f=>f.id===r.dataset.id))};
 $('#rows').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('.row');if(r)fiche(base.find(f=>f.id===r.dataset.id))}};
@@ -254,7 +259,7 @@ let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{F.q=e.target.valu
 for(const k of ['pays','evt','tech','prod','statut','region','dep','tri','segc','tent','sal','ca'])$('#'+k).onchange=e=>{F[k]=e.target.value;go()};
 $('#ft').onclick=()=>$('#filtres').classList.toggle('open');
 $('#raz').onclick=()=>{Object.assign(F,{q:'',segc:'',tent:'',sal:'',ca:'',pays:'',evt:'',tech:'',prod:'',statut:'',seg:'',region:'',dep:''});F.prio.clear();F.contact.clear();F.travail.clear();F.reseau.clear();
-  document.querySelectorAll('.chip.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')});for(const k of ['q','pays','evt','tech','prod','statut','region','dep','segc','tent','sal','ca'])$('#'+k).value='';go()};
+  document.querySelectorAll('.chip.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')});for(const k of ['q','pays','evt','tech','prod','statut','region','dep','segc','tent','sal','ca'])$('#'+k).value='';J&&J.raz();go()};
 chips($('#prio'),{A:'A',B:'B',C:'C'},F.prio);chips($('#contact'),CONTACT,F.contact);chips($('#travail'),TRAVAIL,F.travail);chips($('#reseau'),RESEAU,F.reseau);
 new ResizeObserver(()=>document.documentElement.style.setProperty('--th',$('#top').offsetHeight+'px')).observe($('#top'));
 function kpis(){const n=k=>base.filter(f=>f[k]).length;const fr=x=>x.toLocaleString('fr-FR');
@@ -275,6 +280,9 @@ async function charger(){
   $('#maj').textContent=`Registre des entreprises, associations (RNA), marchés de potiers, OpenStreetMap et sites des ateliers · ${base.length.toLocaleString('fr-FR')} acteurs de la céramique (France, Europe, États-Unis)`;
   kpis();go();fiche(null)}
 charger();
+// « Actions et relances » : journal des actions, relances datées et campagnes, communs aux trois bases du minisite.
+J&&J.brancher({vus:()=>vus,ouvrir:id=>{const f=base.find(x=>x.id===id);if(f)fiche(f);return !!f},rafraichir:r=>{if(base.length)go(!!r)},statuts:STATUTS,statutDe,
+  noterSuivi:async(f,ch)=>{if(!db)return;const s=suivi[f.id]||{};const v={statut:statutBrut(f),date_dernier_contact:s.date_dernier_contact||f.date_dernier_contact||'',prochaine_action:s.prochaine_action||f.prochaine_action||'',notes:s.notes||f.notes||'',...ch,nom:f.nom,maj:Date.now()};await db.collection('suivi').doc(f.id).set(v);suivi[f.id]=v}});
 (async()=>{
   const c=window.claude;if(!c||!c.use)return;
   c.use('downloads').then(d=>{dl=d}).catch(()=>{});

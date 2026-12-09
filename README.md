@@ -32,4 +32,34 @@ Minisite https://charlesven.github.io/bases-commerciales/ : bases prospects de C
 
 - `commun.js` remplace les services de Claude des anciennes pages (`window.claude` : `db` → fonction Edge,
   `downloads` → téléchargement du navigateur) et `fetch('base.json')` → `ouvrirBase()` (lien signé 5 min, gzip).
-- Export du suivi vers les bases SQLite : lire `commercial_suivi` (base, fiche_id, donnees) dans le projet AdminTool.
+- Export du suivi et du journal vers les bases SQLite : `python3 -I outils/journal.py synchroniser` (ci-dessous).
+
+## Actions et relances (depuis le 09/12/2026)
+
+Tout ce qui est fait auprès d'une fiche (e-mail, appel, message, réponse reçue, note) se consigne, avec la relance
+qu'il appelle. Rien n'est envoyé d'ici : on note ce qui a été fait.
+
+- **Où c'est rangé** : tables `commercial_actions` (une ligne par action) et `commercial_campagnes` du projet
+  Supabase AdminTool (`AdminTool/supabase/sql/0013_bases_commerciales_journal.sql`), réservées au serveur. La
+  fonction Edge `bases-commerciales` les sert à la page ; `outils/journal.py` les lit et les écrit depuis le Mac.
+- **Une relance** = une action dont la date de suite (`date_suite`) est posée et que rien n'a encore réglée
+  (`suite_faite_le` vide). Noter une nouvelle action sur la fiche règle ses relances en attente.
+- **Dans la page** (`journal.js`, commun aux trois bases, branché par `publier.py`) : dans la fiche, le bloc
+  « Actions et relances » (noter une action, relance à traiter, reporter, classer, historique) ; dans la barre, les
+  boutons « Relances » (ce qui est en retard, du jour, des 7 jours) et « Journal » (tout ce qui a été fait, les
+  campagnes et leur bilan, une action notée d'un coup pour les fiches de la liste filtrée) ; deux filtres de plus
+  (« Actions et relances », « Campagne »).
+- **Depuis une session de travail** : `python3 -I outils/journal.py …` (`chercher`, `noter`, `importer` un lot en
+  CSV, `relances`, `journal`, `fait`, `reporter`, `supprimer`, `campagne`, `campagnes`, `synchroniser` ; exemples en
+  tête du script). Les actions notées par Claude portent l'auteur « claude », celles de la page le début de
+  l'adresse de connexion.
+- **Statut** : un message sortant fait passer une fiche « à contacter » à « contacté » ; les résultats
+  `interesse`, `essai`, `client`, `refus` proposent le statut correspondant ; `desinscription` vaut opposition :
+  « Ne pas contacter », relances réglées, et `synchroniser` ajoute la ligne à `data/opposition.csv` du projet
+  (Ceramist, Toiture).
+- **Dans les bases SQLite** : `journal.py synchroniser [base]` recopie tout dans `interactions`, `campagnes`,
+  `suivi_crm` (`suivi` pour Predisport) et la vue `relances` de chaque projet, et dans `data/interactions.csv` /
+  `data/campagnes.csv` (Ceramist, Toiture ; les lignes tapées à la main y sont gardées). Les constructions des
+  projets le lancent toutes seules.
+- En local (app « Serveurs »), le serveur doit avoir été relancé après le 09/12/2026 pour connaître le journal
+  (`/local/journal/<base>`).

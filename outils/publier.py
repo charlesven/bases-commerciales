@@ -5,6 +5,7 @@ Les pages viennent des projets (sources de vérité, à ne pas éditer ici) :
   Ceramist   : ceramist_commercial/page/index.html + base.json
   Predisport : predisport_commercial/artefact/index.html + base.json
   Toiture    : toiture_commercial/page/index.html + base.json (python3 -I toiture_commercial/scripts/exporter_page.py)
+  Cyber      : cyber_commercial/page/index.html + base.json (python3 -I cyber_commercial/scripts/exporter_page.py)
 Le script :
   1. recopie chaque page dans <base>/index.html en la branchant sur commun.js (connexion AdminTool, suivi partagé)
      et sur journal.js (« Actions et relances » : journal des actions, relances, campagnes) ;
@@ -36,6 +37,7 @@ BASES = {
     "ceramist": DEV / "ceramist_commercial/page",
     "predisport": DEV / "predisport_commercial/artefact",
     "toiture": DEV / "toiture_commercial/page",
+    "cyber": DEV / "cyber_commercial/page",
 }
 
 
@@ -82,7 +84,7 @@ def envoyer(nom: str, dossier: pathlib.Path, cle: str) -> None:
 
 def main() -> None:
     a = argparse.ArgumentParser()
-    a.add_argument("bases", nargs="*", help="ceramist, predisport, toiture (défaut : toutes)")
+    a.add_argument("bases", nargs="*", help="ceramist, predisport, toiture, cyber (défaut : toutes)")
     a.add_argument("--sans-envoi", action="store_true")
     a.add_argument("--sans-git", action="store_true")
     args = a.parse_args()

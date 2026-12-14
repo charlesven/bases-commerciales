@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Journal des actions commerciales, relances et campagnes des bases Ceramist, Predisport et Toiture.
+"""Journal des actions commerciales, relances et campagnes des bases Ceramist, Predisport, Toiture et Cyber.
 
 Ce que la page du minisite montre (fiche › « Actions et relances », boutons « Relances » et « Journal ») se lit et
 s'écrit aussi d'ici, pour noter ce qui est fait pendant une session de travail et le retrouver dans les bases SQLite.
@@ -70,6 +70,8 @@ PROJETS = {
                    "data": None, "suivi": "suivi"},
     "toiture": {"sqlite": DEV / "toiture_commercial/couvreurs.sqlite", "table": "fiches",
                 "data": DEV / "toiture_commercial/data", "suivi": "suivi_crm"},
+    "cyber": {"sqlite": DEV / "cyber_commercial/entreprises.sqlite", "table": "fiches",
+              "data": DEV / "cyber_commercial/data", "suivi": "suivi_crm"},
 }
 COLONNES_INTERACTIONS = ["id", "date", "fiche", "canal", "sens", "campagne", "adresse", "objet", "resultat", "suite",
                          "date_suite", "suite_faite", "auteur", "contenu", "horodatage", "fiche_nom"]

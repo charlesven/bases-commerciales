@@ -30,6 +30,8 @@ Minisite https://charlesven.github.io/bases-commerciales/ : bases prospects de C
   d'une fiche Toiture s'enregistre), `toiture.json.gz` envoyé au seau privé. Ajouter une base = ces trois gestes, plus
   une ligne dans `BASES` de `outils/publier.py` et une carte dans `index.html`.
 
+- **Cyber, en ligne depuis le 14/12/2026** (accord de Charles) : migration `AdminTool/supabase/sql/0014_bases_commerciales_cyber.sql` appliquée, fonction Edge redéployée avec `cyber` dans `BASES`, `cyber.json.gz` envoyé au seau privé. Base source : `Developer/cyber_commercial/entreprises.sqlite`.
+
 - `commun.js` remplace les services de Claude des anciennes pages (`window.claude` : `db` → fonction Edge,
   `downloads` → téléchargement du navigateur) et `fetch('base.json')` → `ouvrirBase()` (lien signé 5 min, gzip).
 - Export du suivi et du journal vers les bases SQLite : `python3 -I outils/journal.py synchroniser` (ci-dessous).
